@@ -1,0 +1,66 @@
+{
+  "version": 1,
+  "enabled": true,
+  "prompt_hook": false,
+  "parent_tier": "sonnet",
+  "rules": [
+    {
+      "name": "opus",
+      "tier": "opus",
+      "patterns": [
+        "architect",
+        "evaluate",
+        "tradeoff",
+        "strategy",
+        "deep dive",
+        "redesign",
+        "across the codebase",
+        "multi-system",
+        "analyze",
+        "rethink"
+      ]
+    },
+    {
+      "name": "haiku",
+      "tier": "haiku",
+      "patterns": [
+        "git commit",
+        "git push",
+        "rename",
+        "reorder",
+        "move file",
+        "delete file",
+        "add import",
+        "format",
+        "lint",
+        "prettier",
+        "eslint"
+      ]
+    },
+    {
+      "name": "sonnet",
+      "tier": "sonnet",
+      "patterns": [
+        "build",
+        "implement",
+        "create",
+        "fix",
+        "debug",
+        "add feature",
+        "write",
+        "component",
+        "service",
+        "page",
+        "deploy",
+        "test",
+        "refactor"
+      ]
+    }
+  ],
+  "default_tier": "sonnet",
+  "override_prefixes": {
+    "!haiku": "haiku",
+    "!sonnet": "sonnet",
+    "!opus": "opus"
+  }
+}

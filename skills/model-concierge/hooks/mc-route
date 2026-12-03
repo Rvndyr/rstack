@@ -1,0 +1,80 @@
+#!/usr/bin/env python3
+"""
+Model Concierge routing hook (UserPromptSubmit).
+
+Classifies the prompt and emits additionalContext when tier != parent_tier.
+"""
+import json
+import sys
+from pathlib import Path
+
+# Add parent dir to path
+sys.path.insert(0, str(Path(__file__).parent.parent))
+
+from mc.paths import root
+from mc.config import load
+from mc.classify import classify
+from mc.log import append
+
+
+def main():
+    # Read hook input
+    hook_input = json.load(sys.stdin)
+
+    # Load config
+    try:
+        config = load()
+    except FileNotFoundError:
+        # No config - silent exit
+        sys.exit(0)
+
+    # Check if enabled
+    if not config.get("enabled", True):
+        sys.exit(0)
+
+    # Check if prompt hook is enabled
+    if not config.get("prompt_hook", False):
+        sys.exit(0)
+
+    # Get prompt
+    prompt = hook_input.get("prompt", "")
+    if not prompt:
+        sys.exit(0)
+
+    # Classify
+    tier, rule = classify(prompt, config)
+
+    # Get parent tier
+    parent_tier = config.get("parent_tier", "sonnet")
+
+    # If tier == parent_tier, silent exit
+    if tier == parent_tier:
+        sys.exit(0)
+
+    # Log the route
+    session_id = hook_input.get("session_id", "")
+    try:
+        append(
+            "route",
+            ticket="-",
+            task=prompt[:60],
+            tier=tier,
+            reason=f"rule {rule}",
+            session_id=session_id,
+        )
+    except Exception:
+        pass  # Don't fail the hook if logging fails
+
+    # Emit additionalContext
+    output = {
+        "hookSpecificOutput": {
+            "hookEventName": "UserPromptSubmit",
+            "additionalContext": f"Model Concierge: {tier} tier (rule {rule}). Apply the model-concierge skill.",
+        }
+    }
+
+    print(json.dumps(output))
+
+
+if __name__ == "__main__":
+    main()

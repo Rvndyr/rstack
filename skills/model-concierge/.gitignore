@@ -1,0 +1,6 @@
+mc-log.jsonl
+matchmaker-backup/
+__pycache__/
+.pytest_cache/
+.superpowers/
+metrics-history.jsonl
